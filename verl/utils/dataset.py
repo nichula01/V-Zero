@@ -192,6 +192,53 @@ class RLHFDataset(Dataset):
                     )
                 }
             ]
+                if "vzero_questioner_format" in self.format_prompt:
+            # Visual trap question setter (YES/NO) for V-Zero
+            meta = {}
+            try:
+                if self.answer_key in example and isinstance(example[self.answer_key], str):
+                    meta = json.loads(example[self.answer_key])
+            except Exception:
+                meta = {}
+
+            vocab = meta.get(
+                "vocab",
+                [
+                    "cat","dog","car","bus","bicycle","motorcycle","person","laptop","phone",
+                    "chair","table","bottle","cup","book","tv","bird","horse"
+                ],
+            )
+            vocab_str = ", ".join([str(x) for x in vocab])
+
+            return [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a Visual Expert Setter.\n"
+                        "Create ONE adversarial visual trap YES/NO question about the image.\n"
+                        "Pick exactly ONE object from the given vocabulary.\n\n"
+                        "Output EXACTLY and ONLY in this format:\n"
+                        "<think>...</think>\n"
+                        "<question>Is there a {object} in the image?</question>\n"
+                        "<entity>{object}</entity>\n"
+                        "No extra text."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image"},
+                        {
+                            "type": "text",
+                            "text": (
+                                "Vocabulary (choose ONE object exactly as written):\n"
+                                f"{vocab_str}\n\n"
+                                "Now generate the trap question in the required tag format."
+                            ),
+                        },
+                    ],
+                },
+            ]
         if "solver_format" in self.format_prompt:
             return [{"role": "system", "content": r"Please reason step by step, and put your final answer within \boxed{}."},{"role": "user", "content": prompt_str}]
         if self.format_prompt:

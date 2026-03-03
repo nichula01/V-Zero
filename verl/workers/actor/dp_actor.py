@@ -24,7 +24,30 @@ from einops import rearrange
 from ray.experimental.tqdm_ray import tqdm
 from torch import nn
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
-from transformers.modeling_flash_attention_utils import index_first_axis, pad_input, unpad_input
+try:
+    from transformers.modeling_flash_attention_utils import pad_input, unpad_input
+    try:
+        from transformers.modeling_flash_attention_utils import index_first_axis
+    except Exception:
+        import torch
+        def index_first_axis(x, indices):
+            return x.index_select(0, indices)
+except Exception:
+    import torch
+    def index_first_axis(x, indices):
+        return x.index_select(0, indices)
+    def unpad_input(hidden_states, attention_mask=None):
+        b, s = hidden_states.shape[:2]
+        flat = hidden_states.reshape(b*s, *hidden_states.shape[2:])
+        indices = torch.arange(b*s, device=hidden_states.device, dtype=torch.int64)
+        cu_seqlens = torch.arange(0, (b+1)*s, step=s, device=hidden_states.device, dtype=torch.int32)
+        max_seqlen = s
+        return flat, indices, cu_seqlens, max_seqlen
+    def pad_input(unpadded, indices, batch, seqlen):
+        out = unpadded.new_zeros((batch*seqlen,) + unpadded.shape[1:])
+        out.index_copy_(0, indices, unpadded)
+        return out.reshape(batch, seqlen, *unpadded.shape[1:])
+
 
 from ...protocol import DataProto
 from ...trainer import core_algos

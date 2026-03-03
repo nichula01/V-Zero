@@ -164,13 +164,21 @@ class FSDPWorker(Worker):
             trust_remote_code=model_config.trust_remote_code,
             use_fast=True,
         )
+        override_cfg = dict(model_config.override_config or {})
+        attn_impl = override_cfg.pop('attn_implementation', None)
+        if attn_impl is None:
+            try:
+                import flash_attn  # noqa: F401
+                attn_impl = 'flash_attention_2'
+            except Exception:
+                attn_impl = 'sdpa'
         self.model_config = AutoConfig.from_pretrained(
             model_config.model_path,
             trust_remote_code=model_config.trust_remote_code,
             bos_token_id=self.tokenizer.bos_token_id,
             eos_token_id=self.tokenizer.eos_token_id,
             pad_token_id=self.tokenizer.pad_token_id,
-            **model_config.override_config,
+            **override_cfg,
         )
 
         try:
@@ -201,7 +209,7 @@ class FSDPWorker(Worker):
                 model_config.model_path,
                 config=self.model_config,
                 torch_dtype='bfloat16',
-                attn_implementation="flash_attention_2",
+                attn_implementation=attn_impl,
                 device_map="cpu" if fsdp_config.enable_rank0_init else "cuda",
                 low_cpu_mem_usage=True,
                 trust_remote_code=model_config.trust_remote_code,
@@ -211,7 +219,7 @@ class FSDPWorker(Worker):
                 model = auto_class.from_config(
                     self.model_config,
                     torch_dtype='bfloat16',
-                    attn_implementation="flash_attention_2",
+                    attn_implementation=attn_impl,
                     trust_remote_code=model_config.trust_remote_code,
                 )
 

@@ -192,8 +192,8 @@ class RLHFDataset(Dataset):
                     )
                 }
             ]
-                if "vzero_questioner_format" in self.format_prompt:
-            # Visual trap question setter (YES/NO) for V-Zero
+        if "vzero_questioner_format" in self.format_prompt:
+            # V-Zero: Visual trap YES/NO question setter
             meta = {}
             try:
                 if self.answer_key in example and isinstance(example[self.answer_key], str):
@@ -214,10 +214,10 @@ class RLHFDataset(Dataset):
                 {
                     "role": "system",
                     "content": (
-                        "You are a Visual Expert Setter.\n"
-                        "Create ONE adversarial visual trap YES/NO question about the image.\n"
-                        "Pick exactly ONE object from the given vocabulary.\n\n"
-                        "Output EXACTLY and ONLY in this format:\n"
+                        "You are a Visual Expert Setter. "
+                        "Create ONE adversarial visual trap question about the image. "
+                        "Pick exactly ONE object from the given vocabulary. "
+                        "Output EXACTLY and ONLY:\n"
                         "<think>...</think>\n"
                         "<question>Is there a {object} in the image?</question>\n"
                         "<entity>{object}</entity>\n"

@@ -18,7 +18,7 @@ Check  out our [paper](https://arxiv.org/abs/2508.05004) or [webpage](https://ch
 
 - [2025-8-8] R-Zero got `#2 Paper of the day` in [huggingface daily paper](https://huggingface.co/papers/2508.05004).
 
-- [2025-8-7] We released our [paper](https://arxiv.org/abs/2508.05004) and code.
+- [2025-8-7] We released our [paper](https://arxiv.org/abs/2508.05004) and code. 
 
 
 ## 🏴󠁶󠁵󠁭󠁡󠁰󠁿 Overview
